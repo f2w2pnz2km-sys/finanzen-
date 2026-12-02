@@ -25,7 +25,9 @@
 --acc:#6fb7d8;--accInk:#08131a;--red:#ff6f61;--green:#47c98b;--gold:#e9c46a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow:hidden;height:100%;overscroll-behavior:none}
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 button{font-family:inherit}
 .wrap{max-width:720px;margin:0 auto}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(8px + env(safe-area-inset-top)) max(5vw,16px) 6px;max-width:calc(720px + 10vw);margin:0 auto}
@@ -113,7 +115,11 @@ label.f{display:grid;gap:5px;margin-bottom:12px;font-size:14px;font-weight:500}
 .toast{position:fixed;left:50%;bottom:calc(156px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#eef3f5;color:#0b1216;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:500;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;align-content:start;padding:14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 6px 18px #0004;min-height:132px}
+.card.slim{padding:10px 13px 11px;gap:7px;border-radius:16px;cursor:pointer}
+.slim .title{font-size:16px;line-height:1.3}.slim .amt b{font-size:17px;line-height:1.3}.slim .row{align-items:center}.slim .amt span{line-height:1.3}.slim .sub{font-size:12.5px}
+.slim .btn.sm{min-height:36px;padding:0 11px;font-size:13px;border-radius:10px}
+.slim .prog{height:6px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;align-content:start;padding:14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 6px 18px #0004;min-height:112px}
 .tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tile .k{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);font-weight:500}
 .tile .k i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--acc));flex:none}
@@ -137,12 +143,14 @@ label.f{display:grid;gap:5px;margin-bottom:12px;font-size:14px;font-weight:500}
 </style>
 </head>
 <body>
+<div id="scroller">
 <header class="top">
   <div class="brand"><i></i><div>Finanzen<small id="st">Lädt …</small></div></div>
   <button class="icon" data-act="settings" aria-label="Einstellungen und Backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
 </header>
 <section class="hero"><div class="wrap" id="hero"><h1>Meine Finanzen</h1><div class="lbl">Wird geladen …</div></div></section>
 <main><div class="wrap" id="main"></div></main>
+</div>
 <button class="fab" data-act="fab" id="fab" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav class="tabs" aria-label="Bereiche">
   <button data-act="tab" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/></svg>Übersicht</button>
@@ -257,18 +265,18 @@ function render(){
 }
 
 function rAbos(){
-  const it=S.abos.items,m=sum(it,aM),y=sum(it,aY);
+  const it=S.abos.items,ao=it.filter(a=>a.cat!=='Auto'),m=sum(ao,aM),y=sum(ao,aY);
   const lim=pd(today());lim.setDate(lim.getDate()+30);
-  const up=sum(it.filter(a=>{const n=nextDue(a);return n&&n<=lim}),a=>a.amount);
-  const cats={};it.forEach(a=>{cats[a.cat]=(cats[a.cat]||0)+aM(a)});
+  const up=sum(ao.filter(a=>{const n=nextDue(a);return n&&n<=lim}),a=>a.amount);
+  const cats={};ao.forEach(a=>{cats[a.cat]=(cats[a.cat]||0)+aM(a)});
   const cr=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  $('#hero').innerHTML=`<h1>Abos</h1><div class="lbl">Du zahlst pro Monat</div><div class="big">${eur(m)}</div>
-    <div class="stats">${stat('Pro Jahr',eur(y))}${stat('Aktive Abos',it.length)}${stat('Fällig in 30 Tagen',eur(up))}</div>
+  $('#hero').innerHTML=`<h1>Abos</h1><div class="lbl">Du zahlst pro Monat (ohne Auto)</div><div class="big">${eur(m)}</div>
+    <div class="stats">${stat('Pro Jahr',eur(y))}${stat('Aktive Abos',ao.length)}${stat('Fällig in 30 Tagen',eur(up))}</div>
     ${cr.length>1?'<div class="lbl" style="margin-top:16px">Pro Monat nach Kategorie</div>'+bars(cr,cr[0][1]):''}`;
   const far=8.64e15,srt={preis:(a,b)=>aM(b)-aM(a),name:(a,b)=>a.name.localeCompare(b.name,'de'),faellig:(a,b)=>(+nextDue(a)||far)-(+nextDue(b)||far)}[sortAbo];
   const seg=[['preis','Preis'],['name','Name'],['faellig','Fällig']].map(([v,l])=>`<button data-act="sort" data-v="${v}" aria-pressed="${sortAbo===v}">${l}</button>`).join('');
   const other=it.filter(a=>a.cat!=='Auto'),car=it.filter(a=>a.cat==='Auto'),cm=sum(car,aM),cy=sum(car,aY);
-  const carH=`<h2 class="sec" style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--gold)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2-5h14l2 5v4"/><path d="M3 12h18M3 16h18v2h-3v-2M6 16v2H3v-2"/><circle cx="7.5" cy="14" r=".6" fill="var(--gold)"/><circle cx="16.5" cy="14" r=".6" fill="var(--gold)"/></svg>Auto</h2>
+  const carH=`<h2 class="sec" id="auto" style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--gold)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2-5h14l2 5v4"/><path d="M3 12h18M3 16h18v2h-3v-2M6 16v2H3v-2"/><circle cx="7.5" cy="14" r=".6" fill="var(--gold)"/><circle cx="16.5" cy="14" r=".6" fill="var(--gold)"/></svg>Auto</h2>
    <div class="card" style="border-color:#e9c46a55;background:radial-gradient(120% 120% at 100% 0%,#3a3220 0%,transparent 55%),linear-gradient(180deg,var(--card2),var(--card))">
     <div class="row"><div><p class="title">Mein Auto</p><div class="sub">Audi A3 Sportback</div></div><div class="amt"><b style="color:var(--gold)">${eur(cm)}</b><span class="sub">pro Monat</span></div></div>
     <div class="split sub"><div>Pro Jahr<b>${eur(cy)}</b></div><div>Pro Tag<b>${eur(cy/365)}</b></div></div>
@@ -289,20 +297,19 @@ function rSchulden(){
   const it=S.schulden.items;
   const open=it.filter(p=>sOpen(p)>0).sort((a,b)=>sOpen(b)-sOpen(a)),done=it.filter(p=>sOpen(p)<=0);
   const tot=sum(open,sOpen),back=sum(it,sPay);
-  const br=open.slice(0,6).map(p=>[p.name,sOpen(p)]);
+  const br=open.slice(0,3).map(p=>[p.name,sOpen(p)]);
   $('#hero').innerHTML=`<h1>Schulden</h1><div class="lbl">Dir wird noch geschuldet</div><div class="big">${eur(tot)}</div>
     <div class="stats">${stat('Offene Personen',open.length)}${stat('Schon zurückbekommen',eur(back),back>0?'pos':'')}${stat('Erledigt',done.length)}</div>
     ${br.length>1?'<div class="lbl" style="margin-top:16px">Wer dir am meisten schuldet</div>'+bars(br,br[0][1]):''}`;
   $('#main').innerHTML=!it.length?empty('Niemand schuldet dir etwas','Trag ein, wem du Geld geliehen hast, dann behältst du den Überblick.','Schuld eintragen','fab')
-    :`<div class="toolbar"><h2>Offen</h2></div>${open.length?`<div class="list">${open.map(debtCard).join('')}</div>`:'<p class="sub">Alles bezahlt. 👍</p>'}
+    :`<div class="toolbar"><h2>Offen</h2><span class="sub">Antippen für Teilzahlung & Details</span></div>${open.length?`<div class="list">${open.map(debtCard).join('')}</div>`:'<p class="sub">Alles bezahlt. 👍</p>'}
      ${done.length?`<details class="paid"><summary>Bezahlt (${done.length})</summary><div class="list">${done.map(debtCard).join('')}</div></details>`:''}`;
 }
 function debtCard(p){
   const o=sOpen(p),a=sAdd(p),pc=a>0?Math.min(100,sPay(p)/a*100):100;
-  return `<article class="card"><div class="row"><div><p class="title">${esc(p.name)}</p><div class="sub">${p.note?esc(p.note)+' · ':''}seit ${de(p.date)}</div></div>
-  <div class="amt">${o>0?`<b>${eur(o)}</b><span class="sub">offen von ${eur(a)}</span>`:`<b class="pos">Bezahlt ✓</b><span class="sub">${eur(a)}</span>`}</div></div>
-  <div class="prog" title="${Math.round(pc)} % zurückgezahlt"><i style="width:${pc}%"></i></div>
-  <div class="acts">${o>0?btn('pay',p.id,'Teilzahlung','pri'):''}${btn('more',p.id,'+ Betrag')}${btn('debt',p.id,'Details','ghost')}</div></article>`;
+  return `<article class="card slim" data-act="debt" data-id="${esc(p.id)}"><div class="row"><div><p class="title">${esc(p.name)}</p><div class="sub">${p.note?esc(p.note)+' · ':''}seit ${de(p.date)}</div></div>
+  <div class="amt">${o>0?`<b>${eur(o)}</b><span class="sub">von ${eur(a)}</span>`:`<b class="pos">Bezahlt ✓</b><span class="sub">${eur(a)}</span>`}</div></div>
+  <div class="prog" title="${Math.round(pc)} % zurückgezahlt"><i style="width:${pc}%"></i></div></article>`;
 }
 
 const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
@@ -354,15 +361,15 @@ function rWetten(){
   $('#main').innerHTML=h;
 }
 function rStart(){
-  const ab=S.abos.items,m=sum(ab,aM),y=sum(ab,aY);
+  const ab=S.abos.items.filter(a=>a.cat!=='Auto'),car=S.abos.items.filter(a=>a.cat==='Auto'),m=sum(ab,aM),y=sum(ab,aY),cm=sum(car,aM),cy=sum(car,aY);
   const open=S.schulden.items.filter(p=>sOpen(p)>0).sort((a,b)=>sOpen(b)-sOpen(a)),debt=sum(open,sOpen);
   const w=wStats(),now=new Date();
   const date=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
-  const tile=(go,c,k,v,sub,vc='')=>`<button class="tile" data-act="go" data-v="${go}" style="--c:${c}"><span class="k"><i></i>${k}</span><b class="${vc}">${v}</b><span class="sub">${sub}</span></button>`;
+  const tile=(go,c,k,v,sub,vc='',anchor='')=>`<button class="tile" data-act="go" data-v="${go}"${anchor?` data-to="${anchor}"`:''} style="--c:${c}"><span class="k"><i></i>${k}</span><b class="${vc}"${anchor?' style="color:var(--gold)"':''}>${v}</b><span class="sub">${sub}</span></button>`;
   $('#hero').innerHTML=`<h1>Übersicht</h1><div class="lbl" style="margin:-4px 0 14px">${esc(date)}</div><div class="tiles">
-    ${tile('abos','var(--acc)','Abos pro Monat',eur(m),ab.length+(ab.length===1?' Abo':' Abos'))}
-    ${tile('abos','var(--acc)','Abos pro Jahr',eur(y),eur(y/365)+' pro Tag')}
-    ${tile('schulden','var(--gold)','Dir geschuldet',eur(debt),open.length+(open.length===1?' Person':' Personen')+' offen')}
+    ${tile('abos','var(--acc)','Abos pro Monat',eur(m),eur(y)+' pro Jahr · '+ab.length+(ab.length===1?' Abo':' Abos'))}
+    ${tile('abos','var(--gold)','Auto pro Monat',eur(cm),eur(cy)+' pro Jahr','','auto')}
+    ${tile('schulden','#b9a3ff','Dir geschuldet',eur(debt),open.length+(open.length===1?' Person':' Personen')+' offen')}
     ${tile('wetten',w.net<0?'var(--red)':'var(--green)','Wetten gesamt',sgn(w.net),'Gewinn / Verlust',cls(w.net))}
     ${tile('wetten','var(--red)','Wetten diesen Monat',eur(w.cur),'eingezahlt · '+eur(w.curOut)+' ausgezahlt').replace('class="tile"','class="tile wide"')}
   </div>`;
@@ -376,6 +383,7 @@ function rStart(){
   const facts=[
     top?fact('Teuerstes Abo',esc(top.name)+' · '+eur(aM(top))+'/Monat'):'',
     ab.length?fact('Abos in 10 Jahren',eur(y*10)):'',
+    car.length?fact('Auto kostet dich pro Tag',eur(cy/365)):'',
     oldest?fact('Am längsten offen',esc(oldest.name)+' · seit '+de(oldest.date)):'',
     w.count?fact('Ø Wett-Einzahlung pro Monat',eur(w.avg)):'',
     w.i?fact('Wett-Auszahlungsquote',w.quote+' %',w.quote>=100?'pos':''):''
@@ -563,7 +571,7 @@ const backup=()=>JSON.stringify({app:'finanzen',v:1,abos:S.abos,schulden:S.schul
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- Klicks ---------- */
-function setTab(v){if(!TABS.includes(v))return;tab=v;try{localStorage.setItem(LS+'tab',v)}catch(e){}try{history.replaceState(null,'','#'+v)}catch(e){}render();window.scrollTo(0,0)}
+function setTab(v){if(!TABS.includes(v))return;tab=v;try{localStorage.setItem(LS+'tab',v)}catch(e){}try{history.replaceState(null,'','#'+v)}catch(e){}render();$('#scroller').scrollTop=0}
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(TABS.includes(v)&&v!==tab){tab=v;render()}});
 document.addEventListener('change',e=>{if(e.target.id!=='impf'||!e.target.files[0])return;e.target.files[0].text().then(t=>{$('#imp').value=t;toast('Datei geladen – jetzt auf „Wiederherstellen“ tippen')})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
@@ -575,7 +583,7 @@ document.addEventListener('click',e=>{
     case 'tab':setTab(v);break;
     case 'fab':({start:quickAdd,abos:()=>aboForm(),schulden:()=>debtForm(),wetten:()=>accForm()})[tab]();break;
     case 'qa':({abo:()=>aboForm(),debt:()=>debtForm(),acc:()=>accForm(),in:()=>txForm(id,'in',null,false),out:()=>txForm(id,'out',null,false)})[v]();break;
-    case 'go':setTab(v);break;
+    case 'go':setTab(v);if(b.dataset.to){const t=document.getElementById(b.dataset.to);if(t)t.scrollIntoView({behavior:'smooth'})}break;
     case 'sort':sortAbo=v;render();break;
     case 'addAbo':aboForm();break;
     case 'addAuto':aboForm(null,'Auto');break;
