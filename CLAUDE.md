@@ -15,19 +15,19 @@ Persönliche iPhone-Web-App (PWA) von Lukas. Sprache der App und der Antworten: 
 - **Datenformat nicht brechen** – sonst gehen Lukas' Einträge verloren. Neue Felder nur optional hinzufügen und in `fix()` absichern.
 - Backup/Wiederherstellen über ⚙️ (Datei oder Text).
 
-## Bereiche (Tabs unten: Übersicht · Abos · Auto · Schulden · Mehr)
+## Bereiche (Tabs unten, klein: Übersicht · Abos · Auto · Schulden · Wetten · Mehr)
 1. **Übersicht** – Kachel-Raster (Bento): große Kachel Abos/Monat (ohne Auto) mit Farbleiste, Mein Audi, Nächste Abbuchung, Dir geschuldet, Wetten. Kacheln führen in die Bereiche. Darunter Backup-Erinnerung (alle 30 Tage), „Als Nächstes“ (Abbuchungen, Kündigungsfristen, Auto-Termine), Offene Schulden, Gut zu wissen.
 2. **Abos** – Name, Betrag, monatlich/jährlich, Kategorie (feste Farbe + Emoji), nächste Abbuchung, Kündigungsfrist + Vertragsende („kündigen bis …“), Preis-Verlauf, Notiz. Kategorie „Auto“ erscheint unter Auto und zählt nicht zu den Abo-Summen.
 3. **Auto** („Mein Audi“ – A3 Sportback) – Kosten pro Monat im Schnitt (feste Kosten + Sprit/Werkstatt der letzten 12 Monate), Tankbuch mit Verbrauch (Volltank-Methode) und Kosten pro km, Werkstatt & Pflege, Termine (TÜV, Inspektion, Reifen).
 4. **Schulden** – zwei Richtungen: „Mir schuldet man“ und „Ich schulde“. Teilzahlungen und weitere Beträge im Verlauf.
-5. **Wetten** (über „Mehr“ oder Wischen) – Accounts (Anbieter + E-Mail, **kein Passwort**), Ein-/Auszahlungen, Gewinn/Verlust, Diagramm 6 Monate. **Kein Monatslimit, keine Monatswerte.**
+5. **Wetten** – Accounts (Anbieter + E-Mail, **kein Passwort**), Ein-/Auszahlungen, Gewinn/Verlust, Diagramm 6 Monate. **Kein Monatslimit, keine Monatswerte.**
 - „+“ öffnet immer ein Menü mit allem, was man eintragen kann. Lupe oben = Suche über alles. Wischen oben links/rechts = Bereich wechseln, Zeilen nach links wischen = Aktionen.
-- Einstellungen: Akzentfarbe (Blau, Grün, Lila, Orange, Audi-Rot), Backup.
+- „Mehr“: Suche und Farbe & Backup. Einstellungen: Akzentfarbe (Blau, Grün, Lila, Orange, Audi-Rot), Backup.
 
 ## Design-Wünsche des Nutzers
 - Immer **dunkles Design**.
 - **Kompakt**: Einträge als schmale Zeilen, Antippen öffnet Details/Bearbeiten.
-- „+“-Button immer sichtbar; Tab-Leiste darf beim Scrollen nicht wackeln (eigener Scroll-Container `#scroller`).
+- „+“-Button immer sichtbar; Kein eigener Ausgaben-Bereich (Vorschlag #7 vom Nutzer abgelehnt). Tab-Leiste darf beim Scrollen nicht wackeln (eigener Scroll-Container `#scroller`).
 
 ## Nach Änderungen
 Im iPhone-15-Pro-Max-Format testen (Playwright), committen und auf `main` pushen. Nutzer danach erinnern: 1–2 Min. warten, App komplett schließen und neu öffnen.
