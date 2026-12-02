@@ -38,26 +38,26 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .icon svg{width:22px;height:22px}
 .icon:active,.btn:active{opacity:.7}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.hero{background:radial-gradient(120% 90% at 100% 0%,#1d4152 0%,transparent 60%),linear-gradient(180deg,#132029,#0f1a20);padding:18px max(5vw,16px) 24px;border-bottom:1px solid var(--line)}
-h1{font:600 clamp(32px,8vw,44px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.hero{padding-top:12px!important;background:radial-gradient(120% 90% at 100% 0%,#1d4152 0%,transparent 60%),linear-gradient(180deg,#132029,#0f1a20);padding:12px max(5vw,16px) 18px;border-bottom:1px solid var(--line)}
+h1{font:600 clamp(28px,7vw,38px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 6px;text-wrap:balance}
 .lbl{font-size:13px;color:var(--mute)}
-.big{font:600 clamp(42px,13vw,60px)/1.05 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap;margin:2px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:14px}
-.stat{background:#ffffff0d;border:1px solid #ffffff12;border-radius:14px;padding:10px 12px}
-.stat b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font:600 clamp(36px,11vw,50px)/1.05 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap;margin:2px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:10px}
+.stat{background:#ffffff0d;border:1px solid #ffffff12;border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bars{margin-top:8px;display:grid;gap:7px}
 .bar{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
 .bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track{height:10px;background:#ffffff14;border-radius:5px;overflow:hidden}
 .track i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .4s}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-main{padding:16px max(5vw,16px) 24px}
+main{padding:12px max(5vw,16px) 24px}
 .toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
 .toolbar h2{font-size:17px;margin:0}
 .seg{display:flex;background:var(--panel);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;color:var(--ink);font:500 13px Inter,system-ui;padding:6px 11px;border-radius:8px;min-height:34px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--card2);color:var(--acc);box-shadow:0 1px 3px #0006}
-.list{display:grid;gap:10px}
+.list{display:grid;gap:8px}
 .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px #0004;padding:14px;display:grid;gap:10px}
 .row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .title{font-weight:600;font-size:17px;overflow-wrap:anywhere;margin:0}
@@ -119,19 +119,19 @@ label.f{display:grid;gap:5px;margin-bottom:12px;font-size:14px;font-weight:500}
 .slim .title{font-size:16px;line-height:1.3}.slim .amt b{font-size:17px;line-height:1.3}.slim .row{align-items:center}.slim .amt span{line-height:1.3}.slim .sub{font-size:12.5px}
 .slim .btn.sm{min-height:36px;padding:0 11px;font-size:13px;border-radius:10px}
 .slim .prog{height:6px}
-.tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;align-content:start;padding:14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 6px 18px #0004;min-height:112px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;align-content:start;padding:12px 13px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 6px 18px #0004;min-height:96px}
 .tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tile .k{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);font-weight:500}
 .tile .k i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--acc));flex:none}
-.tile b{font:600 clamp(24px,7vw,30px)/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile b{font:600 clamp(22px,6.4vw,27px)/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tile.wide{grid-column:1/-1}
-.sec{margin:22px 0 10px;font-size:17px;font-weight:600}
+.sec{margin:18px 0 8px;font-size:17px;font-weight:600}
 .facts{display:grid;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
-.facts div{display:flex;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);align-items:baseline}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:baseline}
 .facts div:last-child{border-bottom:0}
 .facts span{color:var(--mute);font-size:14px}.facts small{display:block;font-size:12px}
 .facts b{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
-.mchart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:170px;padding:12px 12px 0;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.mchart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:140px;padding:12px 12px 0;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .mcol{display:grid;grid-template-rows:1fr auto;height:100%;gap:6px}
 .mbars{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:100%}
 .mbars i{display:block;width:min(14px,40%);border-radius:4px 4px 0 0;min-height:2px}
@@ -269,7 +269,7 @@ function rAbos(){
   const lim=pd(today());lim.setDate(lim.getDate()+30);
   const up=sum(ao.filter(a=>{const n=nextDue(a);return n&&n<=lim}),a=>a.amount);
   const cats={};ao.forEach(a=>{cats[a.cat]=(cats[a.cat]||0)+aM(a)});
-  const cr=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const cr=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,4);
   $('#hero').innerHTML=`<h1>Abos</h1><div class="lbl">Du zahlst pro Monat (ohne Auto)</div><div class="big">${eur(m)}</div>
     <div class="stats">${stat('Pro Jahr',eur(y))}${stat('Aktive Abos',ao.length)}${stat('Fällig in 30 Tagen',eur(up))}</div>
     ${cr.length>1?'<div class="lbl" style="margin-top:16px">Pro Monat nach Kategorie</div>'+bars(cr,cr[0][1]):''}`;
@@ -283,14 +283,13 @@ function rAbos(){
     <div class="acts"><button class="btn sm pri" data-act="addAuto">+ Autokosten</button></div>
     ${car.length?'':'<p class="sub" style="margin:0">Trag z. B. Versicherung, Kfz-Steuer, Leasing oder Wartung ein.</p>'}
    </div>${car.length?`<div class="list" style="margin-top:10px">${[...car].sort(srt).map(aboCard).join('')}</div>`:''}`;
-  $('#main').innerHTML=(other.length?`<div class="toolbar"><h2>Deine Abos</h2><div class="seg" role="group" aria-label="Sortieren">${seg}</div></div><div class="list">${[...other].sort(srt).map(aboCard).join('')}</div>`
+  $('#main').innerHTML=(other.length?`<div class="toolbar"><h2>Deine Abos <span class="sub" style="font-weight:400">· antippen zum Bearbeiten</span></h2><div class="seg" role="group" aria-label="Sortieren">${seg}</div></div><div class="list">${[...other].sort(srt).map(aboCard).join('')}</div>`
     :empty('Noch keine Abos','Trag dein erstes Abo ein, z. B. Netflix, Spotify oder deinen Handyvertrag.','Abo hinzufügen','addAbo'))+carH;
 }
 function aboCard(a){
-  const n=nextDue(a),info=[n?'Nächste Abbuchung: '+de(iso(n)):'',a.note?esc(a.note):''].filter(Boolean).join(' · ');
-  return `<article class="card"><div class="row"><div><p class="title">${esc(a.name)}</p><span class="tag">${esc(a.cat)}</span><span class="tag">${a.cycle==='y'?'jährlich':'monatlich'}</span></div>
-  <div class="amt"><b>${eur(aM(a))}</b><span class="sub">pro Monat</span><span class="sub num">${eur(aY(a))} / Jahr</span></div></div>
-  <div class="row" style="align-items:center"><div class="sub">${info}</div><div class="acts" style="flex:none">${ibtn('editAbo',a.id,'edit','Bearbeiten')}${ibtn('delAbo',a.id,'del','Löschen')}</div></div></article>`;
+  const n=nextDue(a),info=[esc(a.cat),a.cycle==='y'?'jährlich':'monatlich',n?'fällig '+de(iso(n)):'',a.note?esc(a.note):''].filter(Boolean).join(' · ');
+  return `<article class="card slim" data-act="editAbo" data-id="${esc(a.id)}"><div class="row"><div><p class="title">${esc(a.name)}</p><div class="sub">${info}</div></div>
+  <div class="amt"><b>${eur(aM(a))}</b><span class="sub num">${eur(aY(a))} / Jahr</span></div></div></article>`;
 }
 
 function rSchulden(){
@@ -338,8 +337,8 @@ function mchart(ms){
 function rWetten(){
   const it=S.wetten.items,w=wStats();
   $('#hero').innerHTML=`<h1>Sportwetten</h1><div class="lbl">Gewinn / Verlust gesamt</div><div class="big ${cls(w.net)}">${sgn(w.net)}</div>
-    <div class="stats">${stat('Eingezahlt',eur(w.i))}${stat('Ausgezahlt',eur(w.o))}${stat('Auszahlungsquote',w.quote+' %')}</div>`;
-  let h=`<div class="toolbar"><h2>Deine Accounts</h2></div>`+(it.length?`<div class="list">${[...it].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(accCard).join('')}</div>`
+    <div class="stats">${stat('Eingezahlt',eur(w.i))}${stat('Ausgezahlt',eur(w.o))}${stat('Quote',w.quote+' %')}</div>`;
+  let h=`<div class="toolbar"><h2>Deine Accounts</h2><span class="sub">Antippen für Ein-/Auszahlung</span></div>`+(it.length?`<div class="list">${[...it].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(accCard).join('')}</div>`
     :empty('Noch keine Accounts','Leg deinen ersten Wett-Account an und trag deine Ein- und Auszahlungen ein.','Account hinzufügen','fab'));
   if(w.count){
     const best=w.accs[0],worst=w.accs[w.accs.length-1];
@@ -363,7 +362,7 @@ function rStart(){
   const date=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const tile=(go,c,k,v,sub,vc='',anchor='')=>`<button class="tile" data-act="go" data-v="${go}"${anchor?` data-to="${anchor}"`:''} style="--c:${c}"><span class="k"><i></i>${k}</span><b class="${vc}"${anchor?' style="color:var(--gold)"':''}>${v}</b><span class="sub">${sub}</span></button>`;
   $('#hero').innerHTML=`<h1>Übersicht</h1><div class="lbl" style="margin:-4px 0 14px">${esc(date)}</div><div class="tiles">
-    ${tile('abos','var(--acc)','Abos pro Monat',eur(m),eur(y)+' pro Jahr · '+ab.length+(ab.length===1?' Abo':' Abos'))}
+    ${tile('abos','var(--acc)','Abos pro Monat',eur(m),eur(y)+' pro Jahr')}
     ${tile('abos','var(--gold)','Auto pro Monat',eur(cm),eur(cy)+' pro Jahr','','auto')}
     ${tile('schulden','#b9a3ff','Dir geschuldet',eur(debt),open.length+(open.length===1?' Person':' Personen')+' offen')}
     ${tile('wetten',w.net<0?'var(--red)':'var(--green)','Wetten gesamt',sgn(w.net),'Gewinn / Verlust',cls(w.net))}
@@ -395,10 +394,8 @@ function quickAdd(){
 }
 function accCard(a){
   const i=wIn(a),o=wOut(a),n=r2(o-i);
-  return `<article class="card"><div class="row"><div><p class="title">${esc(a.name)}</p><div class="sub" style="overflow-wrap:anywhere">${esc(a.email||'Keine E-Mail hinterlegt')}</div></div>
-  <div class="amt"><b class="${cls(n)}">${sgn(n)}</b><span class="sub">Gewinn/Verlust</span></div></div>
-  <div class="split sub"><div>Eingezahlt<b>${eur(i)}</b></div><div>Ausgezahlt<b>${eur(o)}</b></div></div>
-  <div class="acts">${btn('txIn',a.id,'+ Einzahlung','pri')}${btn('txOut',a.id,'+ Auszahlung')}${btn('acc',a.id,'Details','ghost')}</div></article>`;
+  return `<article class="card slim" data-act="acc" data-id="${esc(a.id)}"><div class="row"><div><p class="title">${esc(a.name)}</p><div class="sub" style="overflow-wrap:anywhere">${a.email?esc(a.email)+'<br>':''}Ein ${eur(i)} · Aus ${eur(o)}</div></div>
+  <div class="amt"><b class="${cls(n)}">${sgn(n)}</b><span class="sub">Gewinn/Verlust</span></div></div></article>`;
 }
 
 /* ---------- Sheets ---------- */
@@ -449,7 +446,7 @@ function aboForm(a,cat){
       S.abos.items=a?S.abos.items.map(x=>x.id===a.id?o:x):[...S.abos.items,o];
       save('abos');toast(a?'Gespeichert':'Abo hinzugefügt');
     },
-    {ready:f=>{const c=f.querySelector('#calc'),up=()=>{const v=num(f.elements.amount.value);c.textContent=v>0?(f.elements.cycle.value==='y'?'= '+eur(v/12)+' pro Monat':'= '+eur(v*12)+' pro Jahr'):'Monat und Jahr werden automatisch umgerechnet.'};f.addEventListener('input',up);f.addEventListener('change',up);up()}});
+    {extra:a?`<button type="button" class="btn dan" data-act="delAbo" data-id="${esc(a.id)}">Löschen</button>`:'',ready:f=>{const c=f.querySelector('#calc'),up=()=>{const v=num(f.elements.amount.value);c.textContent=v>0?(f.elements.cycle.value==='y'?'= '+eur(v/12)+' pro Monat':'= '+eur(v*12)+' pro Jahr'):'Monat und Jahr werden automatisch umgerechnet.'};f.addEventListener('input',up);f.addEventListener('change',up);up()}});
 }
 
 /* Schulden */
