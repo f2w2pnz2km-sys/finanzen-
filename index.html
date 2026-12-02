@@ -337,20 +337,16 @@ function mchart(ms){
 }
 function rWetten(){
   const it=S.wetten.items,w=wStats();
-  const diff=r2(w.cur-w.prev);
   $('#hero').innerHTML=`<h1>Sportwetten</h1><div class="lbl">Gewinn / Verlust gesamt</div><div class="big ${cls(w.net)}">${sgn(w.net)}</div>
-    <div class="stats">${stat('Eingezahlt',eur(w.i))}${stat('Ausgezahlt',eur(w.o))}${stat('Diesen Monat eingezahlt',eur(w.cur))}</div>
-    ${w.prev||w.cur?`<p class="note" style="margin:10px 0 0">${diff===0?'Gleich viel eingezahlt wie letzten Monat':diff>0?eur(diff)+' mehr eingezahlt als letzten Monat ('+eur(w.prev)+')':eur(-diff)+' weniger eingezahlt als letzten Monat ('+eur(w.prev)+')'}</p>`:''}`;
+    <div class="stats">${stat('Eingezahlt',eur(w.i))}${stat('Ausgezahlt',eur(w.o))}${stat('Auszahlungsquote',w.quote+' %')}</div>`;
   let h=`<div class="toolbar"><h2>Deine Accounts</h2></div>`+(it.length?`<div class="list">${[...it].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(accCard).join('')}</div>`
     :empty('Noch keine Accounts','Leg deinen ersten Wett-Account an und trag deine Ein- und Auszahlungen ein.','Account hinzufügen','fab'));
   if(w.count){
     const best=w.accs[0],worst=w.accs[w.accs.length-1];
     h+=`<h2 class="sec">Letzte 6 Monate</h2>${mchart(w.months)}
     <h2 class="sec">Interessante Zahlen</h2><div class="facts">
-      ${fact('Ø Einzahlung pro Monat',eur(w.avg))}
       ${fact('Auszahlungsquote <small>(von 100 € kamen '+eur(w.quote)+' zurück)</small>',w.quote+' %',w.quote>=100?'pos':'')}
       ${fact('Bilanz '+w.yr,sgn(w.netY),cls(w.netY))}
-      ${fact('Diesen Monat ausgezahlt',eur(w.curOut))}
       ${best?fact('Bester Account',esc(best.n)+' · '+sgn(best.v),cls(best.v)):''}
       ${w.accs.length>1?fact('Schwächster Account',esc(worst.n)+' · '+sgn(worst.v),cls(worst.v)):''}
       ${w.bigOut?fact('Größte Auszahlung',eur(w.bigOut.amount)+' · '+esc(w.bigOut.acc)+' · '+de(w.bigOut.date),'pos'):''}
@@ -371,7 +367,6 @@ function rStart(){
     ${tile('abos','var(--gold)','Auto pro Monat',eur(cm),eur(cy)+' pro Jahr','','auto')}
     ${tile('schulden','#b9a3ff','Dir geschuldet',eur(debt),open.length+(open.length===1?' Person':' Personen')+' offen')}
     ${tile('wetten',w.net<0?'var(--red)':'var(--green)','Wetten gesamt',sgn(w.net),'Gewinn / Verlust',cls(w.net))}
-    ${tile('wetten','var(--red)','Wetten diesen Monat',eur(w.cur),'eingezahlt · '+eur(w.curOut)+' ausgezahlt').replace('class="tile"','class="tile wide"')}
   </div>`;
   const due=ab.map(a=>({a,n:nextDue(a)})).filter(x=>x.n).sort((x,z)=>x.n-z.n).slice(0,3);
   const top=[...ab].sort((x,z)=>aM(z)-aM(x))[0];
@@ -385,7 +380,6 @@ function rStart(){
     ab.length?fact('Abos in 10 Jahren',eur(y*10)):'',
     car.length?fact('Auto kostet dich pro Tag',eur(cy/365)):'',
     oldest?fact('Am längsten offen',esc(oldest.name)+' · seit '+de(oldest.date)):'',
-    w.count?fact('Ø Wett-Einzahlung pro Monat',eur(w.avg)):'',
     w.i?fact('Wett-Auszahlungsquote',w.quote+' %',w.quote>=100?'pos':''):''
   ].join('');
   if(facts)h+=`<h2 class="sec">Gut zu wissen</h2><div class="facts">${facts}</div>`;
