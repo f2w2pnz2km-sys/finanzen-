@@ -3,6 +3,8 @@
 Stand: 02.12.2026 · Recherche aus Ausgaben-Apps (Copilot, Rocket Money, Bobby, Splitwise, Contrax, Auto-Kosten-Apps), Design-Ratgebern und deutschen Haushaltsbuch-Ratgebern.
 Grundsatz bleibt: **keine Kontostände**, nur Ausgaben – dunkel, kompakt, alles lokal auf dem iPhone.
 
+**Umgesetzt am 02.12.2026:** 1, 2, 3, 4, 5, 6, 8, 11, 12, 19, 24, 25, 28, 29, 30, 31, 39.
+
 Jede Idee hat eine Nummer. Du kannst mir später einfach sagen: „Mach 1, 4, 7 und 12“.
 
 Aufwand: 🟢 klein · 🟡 mittel · 🔴 groß
