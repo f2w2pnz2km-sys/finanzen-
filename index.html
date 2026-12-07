@@ -100,7 +100,7 @@ nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:0;le
 .sheet-bg.on{opacity:1}
 .sheet{background:#0f1a20;border-top:1px solid var(--line);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:8px max(5vw,18px) calc(22px + env(safe-area-inset-bottom));transform:translateY(60px);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
 .sheet-bg.on .sheet{transform:none}
-.grip{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.grip{width:42px;height:5px;border-radius:3px;background:#ffffff40;margin:4px auto 12px}
 .sheet h3{font:600 27px/1.1 "Source Serif 4",Georgia,serif;margin:0 0 14px;overflow-wrap:anywhere}
 .sheet .big{font-size:46px}
 .sheet p{margin:0 0 10px}
@@ -597,7 +597,26 @@ function openSheet(html,ready){
   bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});
   $('#sheetRoot').append(bg);sheetEl=bg;
   requestAnimationFrame(()=>bg.classList.add('on'));
+  dragClose(bg,bg.querySelector('.sheet'));
   if(ready)ready(bg.querySelector('.sheet'));
+}
+// Fenster nach unten wegwischen (wie bei iPhone-Apps): ziehen, wenn ganz oben gescrollt
+function dragClose(bg,sh){
+  let y0=0,dy=0,t0=0,drag=false,can=false;
+  sh.addEventListener('touchstart',e=>{if(e.touches.length!==1){can=false;return}y0=e.touches[0].clientY;t0=Date.now();dy=0;drag=false;can=sh.scrollTop<=0},{passive:true});
+  sh.addEventListener('touchmove',e=>{
+    if(!can)return;const d=e.touches[0].clientY-y0;
+    if(!drag){if(d>6&&sh.scrollTop<=0){drag=true;sh.style.transition='none';y0+=6}else{if(d<-6)can=false;return}}
+    dy=Math.max(0,e.touches[0].clientY-y0);e.preventDefault();
+    sh.style.transform=`translateY(${dy}px)`;bg.style.opacity=String(1-Math.min(.6,dy/600));
+  },{passive:false});
+  const end=()=>{
+    if(!drag)return;drag=false;can=false;sh.style.transition='';
+    const v=dy/Math.max(1,Date.now()-t0);
+    if(dy>110||(v>.5&&dy>40)){sh.style.transform=`translateY(${sh.offsetHeight+40}px)`;bg.style.opacity='';closeSheet()}
+    else{sh.style.transform='';bg.style.opacity=''}
+  };
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
 }
 function closeSheet(now){
   if(!sheetEl)return;const el=sheetEl;sheetEl=null;

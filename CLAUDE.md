@@ -21,6 +21,7 @@ Persönliche iPhone-Web-App (PWA) von Lukas. Sprache der App und der Antworten: 
 3. **Auto** („Mein Audi“ – A3 Sportback) – Kosten pro Monat im Schnitt (feste Kosten + Sprit/Werkstatt der letzten 12 Monate), Tankbuch mit Verbrauch (Volltank-Methode) und Kosten pro km, Werkstatt & Pflege, Termine (TÜV, Inspektion, Reifen).
 4. **Schulden** – zwei Richtungen: „Mir schuldet man“ und „Ich schulde“. Teilzahlungen und weitere Beträge im Verlauf.
 5. **Wetten** – Accounts (Anbieter + E-Mail, **kein Passwort**), Ein-/Auszahlungen, Gewinn/Verlust, Diagramm 6 Monate. **Kein Monatslimit, keine Monatswerte.**
+- Fenster (Sheets) lassen sich nach unten wegwischen (`dragClose()`, ab 110 px oder schnell), kein „Abbrechen“ nötig.
 - „+“ öffnet immer ein Menü mit allem, was man eintragen kann. Lupe oben = Suche über alles. Wischen oben links/rechts = Bereich wechseln, Zeilen nach links wischen = Aktionen.
 - „Mehr“: Suche und Farbe & Backup. Einstellungen: Akzentfarbe (Blau, Grün, Lila, Orange, Audi-Rot), Backup.
 
