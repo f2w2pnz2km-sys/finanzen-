@@ -9,7 +9,7 @@ Persönliche iPhone-Web-App (PWA) von Lukas. Sprache der App und der Antworten: 
 - Online über GitHub Pages: https://f2w2pnz2km-sys.github.io/finanzen-/ (Branch `main`, Ordner `/`)
 
 ## Daten
-- Nur lokal im `localStorage` des iPhones, Schlüssel `finanzen-v1-abos`, `finanzen-v1-schulden`, `finanzen-v1-wetten`, `finanzen-v1-auto` (Tankbuch, Werkstatt, Termine), `finanzen-v1-prefs` (Akzentfarbe, letztes Backup).
+- Nur lokal im `localStorage` des iPhones, Schlüssel `finanzen-v1-abos`, `finanzen-v1-schulden`, `finanzen-v1-wetten`, `finanzen-v1-auto` (Tankbuch, Werkstatt, Termine), `finanzen-v1-rasur` (Rasierklingen: `stock`, `every` Tage, `min`, `changes`), `finanzen-v1-prefs` (Akzentfarbe, letztes Backup, `tabs` = Reihenfolge, `hide` = Tabs unter „Mehr“).
 - Optionale Felder: Abos `end`, `notice`, `hist` (Preis-Verlauf); Schulden `dir` (`them` = mir geschuldet, `me` = ich schulde).
 - Sicherheitskopie beim ersten Start von v8: `finanzen-v1-sicherung-v8`. Unlesbare Daten werden als `…-rettung` aufgehoben.
 - **Datenformat nicht brechen** – sonst gehen Lukas' Einträge verloren. Neue Felder nur optional hinzufügen und in `fix()` absichern.
@@ -23,7 +23,7 @@ Persönliche iPhone-Web-App (PWA) von Lukas. Sprache der App und der Antworten: 
 5. **Wetten** – Accounts (Anbieter + E-Mail, **kein Passwort**), Ein-/Auszahlungen, Gewinn/Verlust, Diagramm 6 Monate. **Kein Monatslimit, keine Monatswerte.**
 - Fenster (Sheets) lassen sich nach unten wegwischen (`dragClose()`, ab 110 px oder schnell), kein „Abbrechen“ nötig.
 - „+“ öffnet immer ein Menü mit allem, was man eintragen kann. Lupe oben = Suche über alles. Wischen oben links/rechts = Bereich wechseln, Zeilen nach links wischen = Aktionen.
-- „Mehr“: Suche und Farbe & Backup. Einstellungen: Akzentfarbe (Blau, Grün, Lila, Orange, Audi-Rot), Backup.
+- „Mehr“ (öffnet sich bildschirmfüllend, wie Einstellungen/Rasierklingen/Suche): ausgeblendete Bereiche, Rasierklingen, Suche, Farbe & Backup, Leiste anpassen (Tabs verschieben / unter Mehr legen; Übersicht bleibt immer). **Rasierklingen nie auf der Übersicht zeigen** (Nutzerwunsch). Einstellungen: Akzentfarbe (Blau, Grün, Lila, Orange, Audi-Rot), Backup.
 
 ## Design-Wünsche des Nutzers
 - Immer **dunkles Design**.

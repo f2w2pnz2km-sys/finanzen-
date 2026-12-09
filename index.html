@@ -100,6 +100,16 @@ nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:0;le
 .sheet-bg.on{opacity:1}
 .sheet{background:#0f1a20;border-top:1px solid var(--line);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:8px max(5vw,18px) calc(22px + env(safe-area-inset-bottom));transform:translateY(60px);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
 .sheet-bg.on .sheet{transform:none}
+.sheet.full{height:calc(100dvh - env(safe-area-inset-top) - 6px);max-height:none}
+.rz .tile{cursor:pointer}.rz .tile.wide b{font-size:clamp(34px,10vw,44px)}
+.prog{height:8px;border-radius:5px;background:#ffffff12;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;border-radius:5px;background:var(--c,var(--acc))}
+.tb{display:grid;border:1px solid var(--soft);border-radius:var(--r);background:var(--card);overflow:hidden}
+.tb>div{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}.tb>div:last-child{border-bottom:0}
+.tb .grow{font-weight:600}.tb small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.tb .ar{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:17px;cursor:pointer}
+.tb .ar:disabled{opacity:.3}
+.tb .tg{min-width:92px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--mute);font:500 13px Inter,system-ui;cursor:pointer}
+.tb .tg.on{color:var(--accInk);background:var(--acc);border-color:var(--acc)}
 .grip{width:42px;height:5px;border-radius:3px;background:#ffffff40;margin:4px auto 12px}
 .sheet h3{font:600 27px/1.1 "Source Serif 4",Georgia,serif;margin:0 0 14px;overflow-wrap:anywhere}
 .sheet .big{font-size:46px}
@@ -292,6 +302,15 @@ function backup(){return JSON.stringify({app:'finanzen',v:2,abos:S.abos,schulden
 try{if(!localStorage.getItem(LS+'sicherung-v8')&&['abos','schulden','wetten'].some(k=>localStorage.getItem(LS+k)))localStorage.setItem(LS+'sicherung-v8',backup())}catch(e){}
 
 const TABS=['start','abos','auto','schulden','wetten'];
+const TABL={start:['Übersicht','📊'],abos:['Abos','📅'],auto:['Auto','🚗'],schulden:['Schulden','🤝'],wetten:['Wetten','🎯']};
+/* Tab-Leiste: Reihenfolge + welche unter „Mehr“ liegen (in PR gespeichert) */
+function tabOrder(){const o=(Array.isArray(PR.tabs)?PR.tabs:[]).filter((v,i,a)=>TABS.includes(v)&&a.indexOf(v)===i);return[...o,...TABS.filter(t=>!o.includes(t))]}
+const tabHidden=t=>t!=='start'&&Array.isArray(PR.hide)&&PR.hide.includes(t);
+const visTabs=()=>tabOrder().filter(t=>!tabHidden(t));
+const NAVB={};document.querySelectorAll('nav.tabs button[data-act=tab]').forEach(b=>NAVB[b.dataset.v]=b);
+function buildNav(){const n=$('nav.tabs'),m=n.querySelector('[data-act=mehr]'),v=visTabs();
+  Object.values(NAVB).forEach(b=>b.remove());v.forEach(t=>n.insertBefore(NAVB[t],m));n.style.gridTemplateColumns=`repeat(${v.length+1},minmax(0,1fr))`}
+buildNav();
 let tab='start';try{tab=localStorage.getItem(LS+'tab')||'start'}catch(e){}
 if(TABS.includes(location.hash.slice(1)))tab=location.hash.slice(1);
 if(!TABS.includes(tab))tab='start';
@@ -396,7 +415,7 @@ const rowIn=(avatar,title,sub,right,chips='')=>`<div class="row">${avatar}<div c
 let lastTab=null;
 function render(){
   const changed=lastTab!==tab;lastTab=tab;
-  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===tab?'page':'false'));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===tab||(b.dataset.v==='mehr'&&tabHidden(tab))?'page':'false'));
   ({start:rStart,abos:rAbos,auto:rAuto,schulden:rSchulden,wetten:rWetten})[tab]();
   if(changed){countUp();const m=$('#main');m.classList.remove('anim');void m.offsetWidth;m.classList.add('anim')}
 }
@@ -419,9 +438,6 @@ function upcoming(lim){
     const cb=cancelBy(a);if(cb){const d=days(iso(cb.d));if(cb.late||d<=30)ev.push({d:cb.late?-1:d,av:av('','var(--red)','✂️'),title:'Kündigen: '+a.name,sub:cb.late?'Frist verpasst – verlängert sich wohl':'spätestens am '+de(iso(cb.d)),right:cb.late?'verpasst':inDays(d),rc:cb.late||d<=7?'neg':'warn',act:'editAbo',id:a.id})}
   });
   S.auto.dates.forEach(x=>{const d=days(x.date);if(d!==null&&d<=Math.max(lim,45))ev.push({d,av:av('','var(--gold)','🗓️'),title:x.name,sub:'Auto-Termin · '+de(x.date),right:inDays(d),rc:d<0?'neg':d<=14?'warn':'',act:'term',id:x.id})});
-  const rz=rStat();
-  if(rz.next){const d=days(rz.next);if(d<=Math.max(lim,7))ev.push({d,av:av('','#7fd1c7','🪒'),title:'Rasierklinge wechseln',sub:de(rz.next)+' · noch '+S.rasur.stock+' im Bestand',right:inDays(d),rc:d<0?'neg':d<=3?'warn':'',act:'rasur',id:''})}
-  if(rz.low&&(S.rasur.changes.length||S.rasur.stock))ev.push({d:rz.next?days(rz.next):0,av:av('','var(--red)','🛒'),title:'Rasierklingen nachkaufen',sub:S.rasur.stock?'nur noch '+S.rasur.stock+' im Bestand':'keine mehr im Bestand',right:'kaufen',rc:'warn',act:'rasur',id:''});
   return ev.sort((a,b)=>a.d-b.d);
 }
 function backupBanner(){
@@ -595,10 +611,10 @@ function accCard(a){
 
 /* ---------- Sheets ---------- */
 let sheetEl=null;
-function openSheet(html,ready){
+function openSheet(html,ready,full){
   closeSheet(true);
   const bg=document.createElement('div');bg.className='sheet-bg';
-  bg.innerHTML='<div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>'+html+'</div>';
+  bg.innerHTML='<div class="sheet'+(full?' full':'')+'" role="dialog" aria-modal="true"><div class="grip"></div>'+html+'</div>';
   bg.addEventListener('click',e=>{if(e.target===bg)closeSheet()});
   $('#sheetRoot').append(bg);sheetEl=bg;
   requestAnimationFrame(()=>bg.classList.add('on'));
@@ -647,17 +663,30 @@ function quickAdd(){
   let Q=[['abo','📅','Abo'],['fuel','⛽','Tanken'],['svc','🔧','Werkstatt'],['term','🗓️','Auto-Termin'],['carfix','🚗','Feste Autokosten'],['debtT','🤝','Jemand schuldet mir'],['debtM','💸','Ich schulde'],['acc','🎯','Wett-Account']];
   const pri={abos:['abo'],auto:['fuel','svc','term','carfix'],schulden:['debtT','debtM'],wetten:['acc']}[tab]||[];
   Q=[...Q.filter(q=>pri.includes(q[0])),...Q.filter(q=>!pri.includes(q[0]))];
-  const accs=[...S.wetten.items].sort((a,b)=>a.name.localeCompare(b.name,'de')).slice(0,4);
+  const accs=tabHidden('wetten')?[]:[...S.wetten.items].sort((a,b)=>a.name.localeCompare(b.name,'de')).slice(0,4);
   const b=(v,l,id)=>`<button type="button" class="btn" style="width:100%" data-act="qa" data-v="${v}" data-id="${esc(id)}">${esc(l)}</button>`;
   openSheet(`<h3>Was möchtest du eintragen?</h3><div class="qa">${Q.map(q=>qb('qa',q[0],q[1],q[2],pri.includes(q[0]))).join('')}</div>
     ${accs.length?`<h4>Wett-Zahlung</h4><div style="display:grid;gap:8px">${accs.map(a=>`<div class="split">${b('in','+ Ein · '+a.name,a.id)}${b('out','+ Aus · '+a.name,a.id)}</div>`).join('')}</div>`:''}
     <button class="btn ghost" style="width:100%;margin-top:14px" data-close>Abbrechen</button>`);
 }
 function mehr(){
-  openSheet(`<h3>Mehr</h3><div class="qa">${qb('rasur','','🪒','Rasierklingen')}${qb('search','','🔍','Suchen')}${qb('settings','','🎨','Farbe & Backup')}</div>
+  const hid=tabOrder().filter(tabHidden);
+  openSheet(`<h3>Mehr</h3>
+    ${hid.length?`<h4>Bereiche</h4><div class="qa">${hid.map(t=>qb('go',t,TABL[t][1],TABL[t][0],t===tab,t)).join('')}</div><h4>Extras</h4>`:''}
+    <div class="qa" style="grid-template-columns:repeat(2,minmax(0,1fr))">${qb('rasur','','🪒','Rasierklingen')}${qb('search','','🔍','Suchen')}${qb('settings','','🎨','Farbe & Backup')}${qb('tabsEdit','','🧩','Leiste anpassen')}</div>
     <p class="hint" style="margin-top:14px">Tipp: Oben auf der Seite nach links oder rechts wischen wechselt zwischen den Bereichen.</p>
-    <button class="btn ghost" style="width:100%;margin-top:10px" data-close>Schließen</button>`);
+    <button class="btn ghost" style="width:100%;margin-top:10px" data-close>Schließen</button>`,null,true);
 }
+function tabsEdit(){openSheet(tabsHTML(),null,true)}
+function tabsHTML(){
+  return `<h3>Leiste anpassen</h3><p class="sub">Mit den Pfeilen verschieben. „Unter Mehr“ nimmt einen Bereich aus der Leiste – du findest ihn dann unter <b>Mehr</b>. Deine Einträge bleiben dabei erhalten.</p>
+    <div class="tb">${tabOrder().map((t,i,a)=>`<div><span style="font-size:22px">${TABL[t][1]}</span><span class="grow">${TABL[t][0]}${t==='start'?'<small>bleibt immer in der Leiste</small>':''}</span>
+      <button class="ar" data-act="tabMv" data-v="-1" data-id="${t}" aria-label="${TABL[t][0]} nach vorne"${i===0?' disabled':''}>↑</button>
+      <button class="ar" data-act="tabMv" data-v="1" data-id="${t}" aria-label="${TABL[t][0]} nach hinten"${i===a.length-1?' disabled':''}>↓</button>
+      ${t==='start'?'<span style="min-width:92px"></span>':`<button class="tg${tabHidden(t)?'':' on'}" data-act="tabHide" data-id="${t}">${tabHidden(t)?'Unter Mehr':'In Leiste'}</button>`}</div>`).join('')}</div>
+    <div class="acts" style="margin-top:14px"><button class="btn sm" data-act="tabReset">Zurücksetzen</button><button class="btn sm pri" data-close>Fertig</button></div>`;
+}
+function tabsRefresh(){PR.tabs=tabOrder();savePrefs();buildNav();render();const sh=sheetEl&&sheetEl.querySelector('.sheet');if(sh&&sh.querySelector('.tb'))sh.innerHTML='<div class="grip"></div>'+tabsHTML()}
 
 /* Rasierklingen */
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
@@ -666,19 +695,21 @@ function rStat(){
   return{ch,last,next:last?addD(last.date,R.every):'',until:last?addD(last.date,R.every*(R.stock+1)):'',low:R.stock<=R.min};
 }
 function rasur(){
-  const R=S.rasur,z=rStat(),dn=z.next?days(z.next):null;
+  const R=S.rasur,z=rStat(),dn=z.next?days(z.next):null,used=z.last?Math.max(0,-days(z.last.date)):0;
+  const pc=z.last?Math.min(100,Math.round(used/R.every*100)):0,col=dn===null?'var(--mute)':dn<0?'var(--red)':dn<=7?'var(--gold)':'#7fd1c7';
+  const T=(act,c,k,val,sub,w='')=>`<button class="tile${w}" data-act="${act}" style="--c:${c}"><span class="k"><i></i>${k}</span>${val}<span class="sub">${sub}</span></button>`;
   openSheet(`<div class="row" style="justify-content:flex-start">${av('','#7fd1c7','🪒')}<h3 style="margin:0">Rasierklingen</h3></div>
-    <div class="facts" style="margin-top:12px">
-      ${fact('Letzter Wechsel',z.last?de(z.last.date)+' · '+inDays(days(z.last.date)):'noch nicht eingetragen')}
-      ${fact('Nächster Wechsel',z.next?de(z.next)+' · '+inDays(dn):'–',dn!==null&&dn<0?'neg':dn!==null&&dn<=3?'warn':'')}
-      ${fact('Im Bestand',R.stock+(R.stock===1?' Klinge':' Klingen'),z.low?'neg':'')}
-      ${z.until?fact('Bestand reicht bis ca.',de(z.until)):''}
-      ${fact('Wechsel alle',R.every+' Tage')}
+    <div class="bento rz">
+      <button class="tile wide" data-act="rzChange" style="--c:${col}"><span class="k"><i></i>Nächster Wechsel</span>
+        <b>${z.next?esc(inDays(dn)):'–'}</b><span class="sub">${z.next?de(z.next)+' · Klinge seit '+used+' Tagen drin':'Noch kein Wechsel eingetragen – hier antippen'}</span>
+        ${z.last?`<div class="prog"><i style="width:${Math.max(3,pc)}%"></i></div>`:''}</button>
+      ${T('rzBuy',z.low?'var(--red)':'var(--green)','Im Bestand',`<b class="${z.low?'neg':''}">${R.stock}</b>`,z.low?(R.stock?'bald nachkaufen':'nachkaufen!'):(R.stock===1?'Klinge':'Klingen')+' auf Vorrat')}
+      ${T('rzSet','var(--acc)','Vorrat reicht bis',`<b class="t2">${z.until?deS(z.until)+String(pd(z.until).getFullYear()).slice(2):'–'}</b>`,'Wechsel alle '+R.every+' Tage')}
     </div>
     ${z.low?`<p class="note" style="margin-top:10px">🛒 ${R.stock?'Nur noch '+R.stock+' übrig':'Keine Klingen mehr da'} – Zeit nachzukaufen.</p>`:''}
     <div class="acts" style="margin:14px 0 16px"><button class="btn pri" data-act="rzChange">Heute gewechselt</button><button class="btn" data-act="rzBuy">+ Gekauft</button></div>
     ${z.ch.length?`<div class="lbl">Wechsel-Verlauf – zum Bearbeiten antippen</div><div class="hist">${z.ch.map((c,i)=>{const nx=z.ch[i-1],dd=nx?Math.round((pd(nx.date)-pd(c.date))/864e5):null;return `<button data-act="rzEdit" data-id="${esc(c.id)}"><span><b>${de(c.date)}</b> <span class="sub">${dd!==null?'hielt '+dd+' Tage':'aktuelle Klinge'}${c.note?' · '+esc(c.note):''}</span></span><span class="sub num">${inDays(days(c.date))}</span></button>`}).join('')}</div>`:'<p class="sub">Trag ein, wann du die Klinge zuletzt gewechselt hast – dann rechnet die App aus, wann der nächste Wechsel dran ist.</p>'}
-    <div class="acts">${btn('rzSet','','Einstellungen')}<button class="btn sm" data-close>Schließen</button></div>`);
+    <div class="acts">${btn('rzSet','','Einstellungen')}<button class="btn sm" data-close>Schließen</button></div>`,null,true);
 }
 function rzChangeForm(c){
   formSheet(c?'Wechsel bearbeiten':'Klinge gewechselt',
@@ -718,7 +749,7 @@ function search(){
   openSheet(`<h3>Suchen</h3><label class="f"><input id="q" type="search" placeholder="z. B. Netflix, Max, Tanken, Ölwechsel" autocomplete="off" enterkeyhint="search" aria-label="Suchbegriff"></label><div id="qr"></div>`,sh=>{
     const q=sh.querySelector('#q'),r=sh.querySelector('#qr'),run=()=>{r.innerHTML=searchHTML(q.value)};
     q.addEventListener('input',run);run();setTimeout(()=>q.focus(),320);
-  });
+  },true);
 }
 function searchHTML(q){
   q=q.trim().toLowerCase();if(!q)return '<p class="sub">Sucht in Abos, Auto, Schulden und Wetten – nach Name, Notiz oder Betrag.</p>';
@@ -929,6 +960,7 @@ function accDetail(aid){
 function settings(){
   openSheet(`<h3>Einstellungen</h3>
     <h4>Akzentfarbe</h4><div class="dots" role="group" aria-label="Akzentfarbe">${Object.entries(ACCENTS).map(([k,v])=>`<button class="dot" style="--c:${v[0]}" data-act="accent" data-v="${k}" aria-label="${v[2]}" aria-pressed="${PR.accent===k}"></button>`).join('')}</div>
+    <h4>Tab-Leiste</h4><div class="acts"><button class="btn" data-act="tabsEdit">🧩 Leiste anpassen</button></div>
     <h4>Backup</h4><p>Deine Daten sind nur auf diesem iPhone gespeichert. Letztes Backup: <b>${PR.lastBackup?de(PR.lastBackup):'noch nie'}</b>.</p>
     <p class="sub">„Backup sichern“ → „In Dateien sichern“ → iCloud Drive.</p>
     <div class="acts"><button class="btn pri" data-act="share">Backup sichern</button><button class="btn" data-act="copy">Als Text kopieren</button></div>
@@ -936,7 +968,7 @@ function settings(){
     <h4>Wiederherstellen</h4>
     <label class="f">Backup-Datei laden<input type="file" id="impf" accept=".json,application/json,text/plain"></label>
     <label class="f">Oder Backup-Text einfügen<textarea id="imp" placeholder="Backup-Text hier einfügen"></textarea></label>
-    <div class="acts"><button class="btn" data-close>Schließen</button><button class="btn pri" data-act="imp">Wiederherstellen</button></div>`);
+    <div class="acts"><button class="btn" data-close>Schließen</button><button class="btn pri" data-act="imp">Wiederherstellen</button></div>`,null,true);
 }
 const backedUp=()=>{PR.lastBackup=today();PR.snooze='';savePrefs();if(tab==='start')render()};
 
@@ -976,7 +1008,7 @@ sc.addEventListener('touchend',()=>{
   if(!T0)return;const s=T0;T0=null;if(s.mode!=='h')return;swJust=Date.now();
   if(s.sw){const W=swW(s.sw),open=s.base+s.dx<-W/2;s.card.style.transition='';s.sw.classList.remove('drag');s.sw.classList.toggle('open',open);s.card.style.transform=open?`translateX(${-W}px)`:'';if(open&&!s.base)buzz();return}
   if(s.block||Math.abs(s.dx)<70)return;
-  const ni=TABS.indexOf(tab)+(s.dx<0?1:-1);if(ni>=0&&ni<TABS.length)setTab(TABS[ni],s.dx<0?'r':'l');
+  const VT=visTabs(),ci=VT.indexOf(tab);if(ci<0)return;const ni=ci+(s.dx<0?1:-1);if(ni>=0&&ni<VT.length)setTab(VT[ni],s.dx<0?'r':'l');
 });
 sc.addEventListener('touchcancel',()=>{if(T0&&T0.sw){T0.card.style.transition='';T0.card.style.transform=T0.base?`translateX(${T0.base}px)`:'';T0.sw.classList.remove('drag')}T0=null});
 
@@ -997,6 +1029,10 @@ document.addEventListener('click',e=>{
     case 'mehr':mehr();break;
     case 'search':search();break;
     case 'rasur':rasur();break;
+    case 'tabsEdit':tabsEdit();break;
+    case 'tabMv':{const O=tabOrder(),i=O.indexOf(id),j=i+(+v);if(i<0||j<0||j>=O.length)break;[O[i],O[j]]=[O[j],O[i]];PR.tabs=O;tabsRefresh();buzz();break}
+    case 'tabHide':{if(id==='start'||!TABS.includes(id))break;const H=new Set(Array.isArray(PR.hide)?PR.hide:[]);H.has(id)?H.delete(id):H.add(id);PR.hide=[...H];tabsRefresh();buzz();break}
+    case 'tabReset':PR.tabs=[...TABS];PR.hide=[];tabsRefresh();break;
     case 'rzChange':rzChangeForm();break;
     case 'rzBuy':rzBuyForm();break;
     case 'rzSet':rzSetForm();break;
@@ -1005,7 +1041,7 @@ document.addEventListener('click',e=>{
     case 'fab':quickAdd();break;
     case 'qa':({abo:()=>aboForm(),carfix:()=>aboForm(null,'Auto'),fuel:()=>fuelForm(),svc:()=>svcForm(),term:()=>termForm(),debtT:()=>debtForm(null,'them'),debtM:()=>debtForm(null,'me'),acc:()=>accForm(),
       in:()=>txForm(id,'in',null,false),out:()=>txForm(id,'out',null,false)})[v]();break;
-    case 'go':closeSheet();setTab(v||id,TABS.indexOf(v||id)>TABS.indexOf(tab)?'r':'l');break;
+    case 'go':{closeSheet();const O=tabOrder();setTab(v||id,O.indexOf(v||id)>O.indexOf(tab)?'r':'l');break}
     case 'sort':sortAbo=v;render();break;
     case 'dir':dirView=v==='me'?'me':'them';render();break;
     case 'addAbo':aboForm();break;
