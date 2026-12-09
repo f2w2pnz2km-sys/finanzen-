@@ -253,9 +253,9 @@ const av=(txt,c,emoji)=>`<span class="av" style="--c:${c}" aria-hidden="true">${
 
 /* ---------- Daten ---------- */
 /* Gleiche Speicher-Schlüssel wie bisher; neue Felder sind optional. */
-const KEYS=['abos','schulden','wetten','auto'];
+const KEYS=['abos','schulden','wetten','auto','rasur'];
 const LS='finanzen-v1-';
-const S={abos:{items:[]},schulden:{items:[]},wetten:{items:[],limit:0},auto:{fuel:[],service:[],dates:[]}};
+const S={abos:{items:[]},schulden:{items:[]},wetten:{items:[],limit:0},auto:{fuel:[],service:[],dates:[]},rasur:{stock:0,every:90,min:1,changes:[]}};
 function fix(k,v){
   if(!v||typeof v!=='object')return null;
   const T=x=>typeof x==='string'?x:'';
@@ -266,6 +266,8 @@ function fix(k,v){
     fuel:A(v.fuel).map(f=>({id:T(f.id)||uid(),date:T(f.date)||today(),liters:N(f.liters),cost:N(f.cost),km:K(f.km),full:f.full!==false,note:T(f.note)})),
     service:A(v.service).map(s=>({id:T(s.id)||uid(),date:T(s.date)||today(),type:T(s.type)||'Sonstiges',cost:N(s.cost),km:K(s.km),note:T(s.note)})),
     dates:A(v.dates).map(d=>({id:T(d.id)||uid(),name:T(d.name),date:T(d.date),note:T(d.note)}))};
+  if(k==='rasur'){const I=(x,d)=>{const n=Math.round(+x);return isFinite(n)&&n>=0?n:d};return{stock:I(v.stock,0),every:Math.max(1,I(v.every,90)),min:I(v.min,1),
+    changes:A(v.changes).map(c=>({id:T(c.id)||uid(),date:T(c.date)||today(),note:T(c.note)}))}}
   if(!Array.isArray(v.items))return null;
   const E=e=>({id:T(e&&e.id)||uid(),type:T(e&&e.type),amount:r2(e&&e.amount),date:T(e&&e.date)||today(),note:T(e&&e.note)});
   const it=A(v.items);
@@ -285,7 +287,7 @@ const PR=Object.assign({accent:'blau',lastBackup:'',snooze:''},(()=>{try{return 
 const savePrefs=()=>{try{localStorage.setItem(LS+'prefs',JSON.stringify(PR))}catch(e){}};
 function applyAccent(){const a=ACCENTS[PR.accent]||ACCENTS.blau,r=document.documentElement.style;r.setProperty('--acc',a[0]);r.setProperty('--acc2',a[1])}
 applyAccent();
-function backup(){return JSON.stringify({app:'finanzen',v:2,abos:S.abos,schulden:S.schulden,wetten:S.wetten,auto:S.auto})}
+function backup(){return JSON.stringify({app:'finanzen',v:2,abos:S.abos,schulden:S.schulden,wetten:S.wetten,auto:S.auto,rasur:S.rasur})}
 /* Einmalige Sicherheitskopie vor dem ersten Start dieser Version */
 try{if(!localStorage.getItem(LS+'sicherung-v8')&&['abos','schulden','wetten'].some(k=>localStorage.getItem(LS+k)))localStorage.setItem(LS+'sicherung-v8',backup())}catch(e){}
 
@@ -417,6 +419,9 @@ function upcoming(lim){
     const cb=cancelBy(a);if(cb){const d=days(iso(cb.d));if(cb.late||d<=30)ev.push({d:cb.late?-1:d,av:av('','var(--red)','✂️'),title:'Kündigen: '+a.name,sub:cb.late?'Frist verpasst – verlängert sich wohl':'spätestens am '+de(iso(cb.d)),right:cb.late?'verpasst':inDays(d),rc:cb.late||d<=7?'neg':'warn',act:'editAbo',id:a.id})}
   });
   S.auto.dates.forEach(x=>{const d=days(x.date);if(d!==null&&d<=Math.max(lim,45))ev.push({d,av:av('','var(--gold)','🗓️'),title:x.name,sub:'Auto-Termin · '+de(x.date),right:inDays(d),rc:d<0?'neg':d<=14?'warn':'',act:'term',id:x.id})});
+  const rz=rStat();
+  if(rz.next){const d=days(rz.next);if(d<=Math.max(lim,7))ev.push({d,av:av('','#7fd1c7','🪒'),title:'Rasierklinge wechseln',sub:de(rz.next)+' · noch '+S.rasur.stock+' im Bestand',right:inDays(d),rc:d<0?'neg':d<=3?'warn':'',act:'rasur',id:''})}
+  if(rz.low&&(S.rasur.changes.length||S.rasur.stock))ev.push({d:rz.next?days(rz.next):0,av:av('','var(--red)','🛒'),title:'Rasierklingen nachkaufen',sub:S.rasur.stock?'nur noch '+S.rasur.stock+' im Bestand':'keine mehr im Bestand',right:'kaufen',rc:'warn',act:'rasur',id:''});
   return ev.sort((a,b)=>a.d-b.d);
 }
 function backupBanner(){
@@ -649,9 +654,63 @@ function quickAdd(){
     <button class="btn ghost" style="width:100%;margin-top:14px" data-close>Abbrechen</button>`);
 }
 function mehr(){
-  openSheet(`<h3>Mehr</h3><div class="qa">${qb('search','','🔍','Suchen')}${qb('settings','','🎨','Farbe & Backup')}</div>
+  openSheet(`<h3>Mehr</h3><div class="qa">${qb('rasur','','🪒','Rasierklingen')}${qb('search','','🔍','Suchen')}${qb('settings','','🎨','Farbe & Backup')}</div>
     <p class="hint" style="margin-top:14px">Tipp: Oben auf der Seite nach links oder rechts wischen wechselt zwischen den Bereichen.</p>
     <button class="btn ghost" style="width:100%;margin-top:10px" data-close>Schließen</button>`);
+}
+
+/* Rasierklingen */
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+function rStat(){
+  const R=S.rasur,ch=[...R.changes].sort((a,b)=>b.date.localeCompare(a.date)),last=ch[0]||null;
+  return{ch,last,next:last?addD(last.date,R.every):'',until:last?addD(last.date,R.every*(R.stock+1)):'',low:R.stock<=R.min};
+}
+function rasur(){
+  const R=S.rasur,z=rStat(),dn=z.next?days(z.next):null;
+  openSheet(`<div class="row" style="justify-content:flex-start">${av('','#7fd1c7','🪒')}<h3 style="margin:0">Rasierklingen</h3></div>
+    <div class="facts" style="margin-top:12px">
+      ${fact('Letzter Wechsel',z.last?de(z.last.date)+' · '+inDays(days(z.last.date)):'noch nicht eingetragen')}
+      ${fact('Nächster Wechsel',z.next?de(z.next)+' · '+inDays(dn):'–',dn!==null&&dn<0?'neg':dn!==null&&dn<=3?'warn':'')}
+      ${fact('Im Bestand',R.stock+(R.stock===1?' Klinge':' Klingen'),z.low?'neg':'')}
+      ${z.until?fact('Bestand reicht bis ca.',de(z.until)):''}
+      ${fact('Wechsel alle',R.every+' Tage')}
+    </div>
+    ${z.low?`<p class="note" style="margin-top:10px">🛒 ${R.stock?'Nur noch '+R.stock+' übrig':'Keine Klingen mehr da'} – Zeit nachzukaufen.</p>`:''}
+    <div class="acts" style="margin:14px 0 16px"><button class="btn pri" data-act="rzChange">Heute gewechselt</button><button class="btn" data-act="rzBuy">+ Gekauft</button></div>
+    ${z.ch.length?`<div class="lbl">Wechsel-Verlauf – zum Bearbeiten antippen</div><div class="hist">${z.ch.map((c,i)=>{const nx=z.ch[i-1],dd=nx?Math.round((pd(nx.date)-pd(c.date))/864e5):null;return `<button data-act="rzEdit" data-id="${esc(c.id)}"><span><b>${de(c.date)}</b> <span class="sub">${dd!==null?'hielt '+dd+' Tage':'aktuelle Klinge'}${c.note?' · '+esc(c.note):''}</span></span><span class="sub num">${inDays(days(c.date))}</span></button>`}).join('')}</div>`:'<p class="sub">Trag ein, wann du die Klinge zuletzt gewechselt hast – dann rechnet die App aus, wann der nächste Wechsel dran ist.</p>'}
+    <div class="acts">${btn('rzSet','','Einstellungen')}<button class="btn sm" data-close>Schließen</button></div>`);
+}
+function rzChangeForm(c){
+  formSheet(c?'Wechsel bearbeiten':'Klinge gewechselt',
+    fld('Wann?',inp('date',c?c.date:today(),'type="date" required'))+
+    (c?'':`<label class="chk"><input type="checkbox" name="take"${S.rasur.stock>0?' checked':''}><span>Aus dem Bestand nehmen<small>Noch ${S.rasur.stock} im Bestand</small></span></label>`)+
+    fld('Notiz <small>(optional)</small>',inp('note',c?c.note:'','maxlength="80" autocomplete="off" placeholder="z. B. neue Marke"')),
+    c?'Speichern':'Eintragen',
+    d=>{
+      if(!d.date)return bad('Bitte wähle ein Datum');
+      if(c){const C=S.rasur.changes.find(x=>x.id===c.id);if(!C)return bad('Eintrag nicht mehr vorhanden');C.date=d.date;C.note=d.note.trim()}
+      else{S.rasur.changes.push({id:uid(),date:d.date,note:d.note.trim()});if(d.take&&S.rasur.stock>0)S.rasur.stock--}
+      save('rasur');toast(c?'Gespeichert':'Wechsel eingetragen',true);return()=>rasur();
+    },{extra:c?`<button type="button" class="btn dan" data-act="rzDel" data-id="${esc(c.id)}">Löschen</button>`:''});
+}
+function rzBuyForm(){
+  formSheet('Klingen gekauft',
+    fld('Wie viele?',inp('n','','inputmode="numeric" autocomplete="off" placeholder="z. B. 4" required'))+
+    `<p class="note">Jetzt im Bestand: ${S.rasur.stock}</p>`,
+    'Hinzufügen',
+    d=>{const n=Math.round(num(d.n));if(!(n>0&&n<1000))return bad('Bitte gib eine Anzahl ein');S.rasur.stock+=n;save('rasur');toast('Bestand: '+S.rasur.stock,true);return()=>rasur()});
+}
+function rzSetForm(){
+  const R=S.rasur;
+  formSheet('Rasierklingen – Einstellungen',
+    fld('Klinge wechseln alle … Tage',inp('every',R.every,'inputmode="numeric" autocomplete="off" required'))+
+    `<p class="note" style="margin:-4px 0 12px">z. B. 90 = ca. 3 Monate, 120 = ca. 4 Monate</p>`+
+    fld('Bestand (Klingen auf Vorrat)',inp('stock',R.stock,'inputmode="numeric" autocomplete="off"'))+
+    fld('Nachkaufen, wenn nur noch … übrig',inp('min',R.min,'inputmode="numeric" autocomplete="off"')),
+    'Speichern',
+    d=>{const e=Math.round(num(d.every)),s=Math.round(num(d.stock)||0),m=Math.round(num(d.min)||0);
+      if(!(e>=1&&e<=999))return bad('Bitte gib die Tage ein (1–999)');if(!(s>=0&&s<1000)||!(m>=0&&m<1000))return bad('Bitte gib eine gültige Anzahl ein');
+      R.every=e;R.stock=s;R.min=m;save('rasur');toast('Gespeichert',true);return()=>rasur()});
 }
 
 /* Suche */
@@ -937,6 +996,12 @@ document.addEventListener('click',e=>{
     case 'tab':setTab(v);break;
     case 'mehr':mehr();break;
     case 'search':search();break;
+    case 'rasur':rasur();break;
+    case 'rzChange':rzChangeForm();break;
+    case 'rzBuy':rzBuyForm();break;
+    case 'rzSet':rzSetForm();break;
+    case 'rzEdit':{const c=S.rasur.changes.find(x=>x.id===id);if(c)rzChangeForm(c);break}
+    case 'rzDel':{const c=S.rasur.changes.find(x=>x.id===id);if(c)confirmSheet('Wechsel vom '+de(c.date)+' wird gelöscht. Die Klinge kommt zurück in den Bestand.',()=>{S.rasur.changes=S.rasur.changes.filter(x=>x.id!==id);S.rasur.stock++;save('rasur');return()=>rasur()});break}
     case 'fab':quickAdd();break;
     case 'qa':({abo:()=>aboForm(),carfix:()=>aboForm(null,'Auto'),fuel:()=>fuelForm(),svc:()=>svcForm(),term:()=>termForm(),debtT:()=>debtForm(null,'them'),debtM:()=>debtForm(null,'me'),acc:()=>accForm(),
       in:()=>txForm(id,'in',null,false),out:()=>txForm(id,'out',null,false)})[v]();break;
@@ -985,9 +1050,9 @@ document.addEventListener('click',e=>{
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();toast('Backup heruntergeladen',true);backedUp();break}
     case 'imp':{let d;try{d=JSON.parse($('#imp').value)}catch(err){toast('Das ist kein gültiges Backup');break}
       const base=['abos','schulden','wetten'],n=base.map(k=>fix(k,d&&d[k]));if(n.some(x=>!x)){toast('Das ist kein gültiges Backup');break}
-      const au=fix('auto',d&&d.auto);
+      const au=fix('auto',d&&d.auto),rz=d&&d.rasur?fix('rasur',d.rasur):null;
       openSheet(`<h3>Backup wiederherstellen?</h3><p>Alle aktuellen Daten werden durch das Backup ersetzt.${au?'':' Deine Auto-Einträge bleiben erhalten (das Backup ist von einer älteren Version).'}</p><div class="acts"><button class="btn" data-close>Abbrechen</button><button class="btn dan" id="cfm">Ersetzen</button></div>`,
-        sh=>sh.querySelector('#cfm').addEventListener('click',()=>{base.forEach((k,i)=>{S[k]=n[i];save(k)});if(au){S.auto=au;save('auto')}closeSheet();toast('Backup wiederhergestellt',true)}));break}
+        sh=>sh.querySelector('#cfm').addEventListener('click',()=>{base.forEach((k,i)=>{S[k]=n[i];save(k)});if(au){S.auto=au;save('auto')}if(rz){S.rasur=rz;save('rasur')}closeSheet();toast('Backup wiederhergestellt',true)}));break}
   }
 });
 render();
